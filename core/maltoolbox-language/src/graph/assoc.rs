@@ -85,10 +85,10 @@ impl LanguageGraphAssociation {
         fieldname: &str,
     ) -> Result<String, GraphError> {
         if fieldname == self.left_field.fieldname {
-            return Ok(graph.asset(self.left_field.asset).name.clone());
+            return Ok(graph.asset(self.left_field.asset).name.to_string());
         }
         if fieldname == self.right_field.fieldname {
-            return Ok(graph.asset(self.right_field.asset).name.clone());
+            return Ok(graph.asset(self.right_field.asset).name.to_string());
         }
         Err(GraphError::Malformed(format!(
             "Field \"{fieldname}\" not found in association {}",

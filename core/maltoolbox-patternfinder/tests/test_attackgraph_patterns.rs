@@ -109,16 +109,16 @@ fn find_pattern_example_graph() {
     let attack_graph = AttackGraph::from_model(&model).expect("build attack graph");
 
     let pattern = SearchPattern::new(vec![
-        SearchCondition::new(|n| n.name == "attemptRead"),
-        SearchCondition::new(|n| n.name == "successfulRead"),
-        SearchCondition::new(|n| n.name == "read"),
+        SearchCondition::new(|n| &*n.name == "attemptRead"),
+        SearchCondition::new(|n| &*n.name == "successfulRead"),
+        SearchCondition::new(|n| &*n.name == "read"),
     ]);
 
     let paths = pattern.find_matches(&attack_graph);
     for path in paths {
         let names: Vec<&str> = path
             .iter()
-            .map(|&id| attack_graph.nodes[id].name.as_str())
+            .map(|&id| attack_graph.nodes[id].name.as_ref())
             .collect();
         assert_eq!(names, vec!["attemptRead", "successfulRead", "read"]);
     }

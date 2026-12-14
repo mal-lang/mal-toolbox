@@ -4,6 +4,7 @@
 //! part of `to_dict()`'s output in the Python original, so
 //! [`LanguageGraphAttackStep::to_dict`] omits them too.
 
+use std::cell::OnceCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -75,7 +76,8 @@ impl CausalMode {
 
 #[derive(Debug, Clone)]
 pub struct LanguageGraphAttackStep {
-    pub name: String,
+    /// Shared with every `AttackGraphNode` built from this step.
+    pub name: Rc<str>,
     pub step_type: AttackStepType,
     pub asset: AssetId,
     pub causal_mode: Option<CausalMode>,
@@ -90,9 +92,21 @@ pub struct LanguageGraphAttackStep {
     pub info: HashMap<String, String>,
     pub inherits: Option<AttackStepId>,
     pub own_requires: Vec<ExpressionsChain>,
-    pub tags: Vec<String>,
+    /// Shared with every `AttackGraphNode` built from this step.
+    pub tags: Rc<[String]>,
     pub detectors: IndexMap<String, LanguageGraphDetector>,
+    /// Lazily-resolved (own + inherited) additive/subtractive model
+    /// effects, shared with every `AttackGraphNode` built from this step;
+    /// see [`Self::shared_model_effects`]. Leave as `OnceCell::new()` when
+    /// constructing a step.
+    pub resolved_model_effects: OnceCell<SharedModelEffects>,
 }
+
+/// `(additive, subtractive)` model effects, each `None` when empty.
+pub type SharedModelEffects = (
+    Option<Rc<[LanguageGraphModelEffect]>>,
+    Option<Rc<[LanguageGraphModelEffect]>>,
+);
 
 impl LanguageGraphAttackStep {
     pub fn full_name(&self, graph: &LanguageGraph) -> String {
@@ -170,6 +184,21 @@ impl LanguageGraphAttackStep {
         all
     }
 
+    /// Own + inherited model effects as shared slices (`None` when
+    /// empty), computed once per step. Only valid once `graph` is fully
+    /// built: the first call caches the result.
+    pub fn shared_model_effects(&self, graph: &LanguageGraph) -> &SharedModelEffects {
+        self.resolved_model_effects.get_or_init(|| {
+            let shared = |effects: Vec<LanguageGraphModelEffect>| {
+                (!effects.is_empty()).then(|| Rc::from(effects))
+            };
+            (
+                shared(self.additive_model_effects(graph)),
+                shared(self.subtractive_model_effects(graph)),
+            )
+        })
+    }
+
     pub fn to_dict(&self, graph: &LanguageGraph) -> Result<serde_json::Value, GraphError> {
         let mut own_children = serde_json::Map::new();
         for (child_id, chains) in &self.own_children {
@@ -203,7 +232,7 @@ impl LanguageGraphAttackStep {
         }
 
         let mut node_dict = json!({
-            "name": self.name,
+            "name": &*self.name,
             "type": self.step_type.as_str(),
             "asset": graph.asset(self.asset).name.clone(),
             "ttc": self.ttc,
@@ -212,7 +241,7 @@ impl LanguageGraphAttackStep {
             "info": self.info,
             "overrides": self.overrides,
             "inherits": self.inherits.map(|id| graph.step(id).full_name(graph)),
-            "tags": self.tags,
+            "tags": &self.tags[..],
             "detectors": detectors,
         });
 

@@ -145,7 +145,7 @@ fn create_dynamic_ag() {
     assert_eq!(effects.len(), 2);
     let mut seen_filters = HashSet::new();
 
-    for model_effect in effects {
+    for model_effect in effects.iter() {
         assert_eq!(
             model_effect.base.len(),
             1,
@@ -178,7 +178,7 @@ fn create_dynamic_ag() {
                         "Dynamic target assoc traversal field name is not correct"
                     );
                     let filter_id = t.asset_filter.expect("expected an asset type filter");
-                    let filter_name = lang.asset(filter_id).name.clone();
+                    let filter_name = lang.asset(filter_id).name.to_string();
                     assert!(
                         matches!(filter_name.as_str(), "C2Server" | "Device"),
                         "unexpected asset filter {filter_name}"
@@ -291,7 +291,7 @@ fn according_to_corelang() {
     let actual_names: HashSet<&str> = attack_graph
         .nodes
         .values()
-        .map(|n| n.name.as_str())
+        .map(|n| n.name.as_ref())
         .collect();
     assert_eq!(actual_names, expected_names);
 
@@ -320,12 +320,12 @@ fn according_to_corelang() {
     let notpresent = attack_graph
         .nodes
         .values()
-        .find(|n| n.name == "notPresent")
+        .find(|n| &*n.name == "notPresent")
         .expect("notPresent node");
     let notpresent_children: HashSet<&str> = notpresent
         .children
         .iter()
-        .map(|&id| attack_graph.nodes[id].name.as_str())
+        .map(|&id| attack_graph.nodes[id].name.as_ref())
         .collect();
     assert_eq!(notpresent_children, expected_notpresent_children);
 }

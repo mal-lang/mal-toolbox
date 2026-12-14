@@ -162,7 +162,7 @@ impl PyLanguageGraph {
 
     #[getter]
     fn assets<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
-        let names: Vec<(String, AssetId)> = {
+        let names: Vec<(std::rc::Rc<str>, AssetId)> = {
             let graph = self.inner.as_ref();
             graph
                 .asset_order
@@ -172,7 +172,7 @@ impl PyLanguageGraph {
         };
         let dict = PyDict::new(py);
         for (name, id) in names {
-            dict.set_item(name, self.asset_handle(py, id)?)?;
+            dict.set_item(&*name, self.asset_handle(py, id)?)?;
         }
         Ok(dict)
     }

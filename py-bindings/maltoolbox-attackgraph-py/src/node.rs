@@ -379,7 +379,7 @@ impl PyAttackGraphNode {
     fn model_effects_to_py(
         &self,
         py: Python<'_>,
-        effects: Option<Vec<maltoolbox_language::graph::model_effect::LanguageGraphModelEffect>>,
+        effects: Option<std::rc::Rc<[maltoolbox_language::graph::model_effect::LanguageGraphModelEffect]>>,
     ) -> PyResult<Option<Vec<Py<PyLanguageGraphModelEffect>>>> {
         let Some(effects) = effects else {
             return Ok(None);
@@ -468,7 +468,7 @@ impl PyAttackGraphNode {
     #[getter]
     fn name(&self, py: Python<'_>) -> PyResult<String> {
         match &self.repr {
-            NodeRepr::Owned { .. } => self.with_node_value(py, |n| Ok(n.name.clone())),
+            NodeRepr::Owned { .. } => self.with_node_value(py, |n| Ok(n.name.to_string())),
             NodeRepr::Detached(d) => Ok(d.name.clone()),
         }
     }
@@ -503,7 +503,7 @@ impl PyAttackGraphNode {
 
     #[getter]
     fn tags(&self, py: Python<'_>) -> PyResult<Vec<String>> {
-        self.with_node_value(py, |n| Ok(n.tags.clone()))
+        self.with_node_value(py, |n| Ok(n.tags.to_vec()))
     }
 
     /// `None` when there are no model effects, else a list of

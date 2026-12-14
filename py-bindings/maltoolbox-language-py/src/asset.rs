@@ -70,7 +70,7 @@ impl PyLanguageGraphAsset {
 impl PyLanguageGraphAsset {
     #[getter]
     fn name(&self) -> String {
-        self.owner.as_ref().asset(self.id).name.clone()
+        self.owner.as_ref().asset(self.id).name.to_string()
     }
 
     #[getter]

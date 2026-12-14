@@ -145,12 +145,8 @@ fn create_nodes_for(
                 causal_mode: lg_step.causal_mode,
                 ttc: get_ttc_dist(asset, lg_step),
                 tags: lg_step.tags.clone(),
-                additive_model_effects: crate::node::non_empty(
-                    lg_step.additive_model_effects(&model.lang_graph),
-                ),
-                subtractive_model_effects: crate::node::non_empty(
-                    lg_step.subtractive_model_effects(&model.lang_graph),
-                ),
+                additive_model_effects: lg_step.shared_model_effects(&model.lang_graph).0.clone(),
+                subtractive_model_effects: lg_step.shared_model_effects(&model.lang_graph).1.clone(),
                 model_asset: Some(asset_id),
                 existence_status,
                 children: FxHashSet::default(),

@@ -47,7 +47,7 @@ fn create_lg_assets(graph: &mut LanguageGraph) -> Result<(), GraphError> {
             .ok_or_else(|| GraphError::Malformed("asset missing name".into()))?
             .to_string();
         let node = LanguageGraphAsset {
-            name: name.clone(),
+            name: Rc::from(name.as_str()),
             own_associations: IndexMap::new(),
             attack_steps: IndexMap::default(),
             info: meta_map(&asset_dict["meta"]),
@@ -246,7 +246,7 @@ fn create_lg_attack_step_nodes(
                 .and_then(|r| r.get("overrides"))
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
-            let tags = step_dict["tags"]
+            let tags: Rc<[String]> = step_dict["tags"]
                 .as_array()
                 .into_iter()
                 .flatten()
@@ -255,7 +255,7 @@ fn create_lg_attack_step_nodes(
             let detectors = build_detectors(graph, asset_id, &step_dict)?;
 
             let node = LanguageGraphAttackStep {
-                name: step_name.clone(),
+                name: Rc::from(step_name.as_str()),
                 step_type,
                 asset: asset_id,
                 causal_mode,
@@ -270,6 +270,7 @@ fn create_lg_attack_step_nodes(
                 own_requires: Vec::new(),
                 tags,
                 detectors,
+                resolved_model_effects: Default::default(),
             };
 
             let full_name = format!("{asset_name}:{step_name}");
@@ -325,6 +326,7 @@ fn inherit_attack_steps(graph: &mut LanguageGraph) -> Result<(), GraphError> {
                         own_requires: Vec::new(),
                         tags: super_step.tags,
                         detectors: IndexMap::new(),
+                        resolved_model_effects: Default::default(),
                     };
                     let new_id = graph.steps.insert(node);
                     graph.assets[asset_id]
@@ -339,7 +341,7 @@ fn inherit_attack_steps(graph: &mut LanguageGraph) -> Result<(), GraphError> {
                     let super_info = graph.step(super_step_id).info.clone();
                     let current = &mut graph.steps[current_id];
                     current.inherits = Some(super_step_id);
-                    current.tags.extend(super_tags);
+                    current.tags = current.tags.iter().chain(super_tags.iter()).cloned().collect();
                     // Python's `info |= super_step.info` (dict union-assign):
                     // on key conflicts, the super asset's value wins.
                     for (k, v) in super_info {

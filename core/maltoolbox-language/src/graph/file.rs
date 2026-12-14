@@ -156,7 +156,7 @@ pub fn language_graph_from_dict(serialized: &Value) -> Result<LanguageGraph, Gra
     // Pass 1: create asset nodes.
     for (name, asset) in &asset_dicts {
         let node = LanguageGraphAsset {
-            name: (*name).clone(),
+            name: Rc::from(name.as_str()),
             own_associations: IndexMap::new(),
             attack_steps: IndexMap::default(),
             info: str_map(&asset["info"]),
@@ -269,7 +269,7 @@ pub fn language_graph_from_dict(serialized: &Value) -> Result<LanguageGraph, Gra
         let asset_id = graph.asset_id_by_name[*name];
         for (step_name, step) in asset["attack_steps"].as_object().into_iter().flatten() {
             let node = LanguageGraphAttackStep {
-                name: step_name.clone(),
+                name: Rc::from(step_name.as_str()),
                 step_type: AttackStepType::parse(step["type"].as_str().unwrap_or_default())?,
                 asset: asset_id,
                 causal_mode: step["causal_mode"].as_str().and_then(CausalMode::parse),
@@ -289,6 +289,7 @@ pub fn language_graph_from_dict(serialized: &Value) -> Result<LanguageGraph, Gra
                     .filter_map(|t| t.as_str().map(str::to_string))
                     .collect(),
                 detectors: IndexMap::new(),
+                resolved_model_effects: Default::default(),
             };
             let full_name = format!("{name}:{step_name}");
             let id = graph.steps.insert(node);

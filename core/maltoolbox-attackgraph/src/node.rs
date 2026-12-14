@@ -10,6 +10,7 @@
 //! interprets them.
 
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use rustc_hash::FxHashSet;
 
@@ -25,13 +26,17 @@ use crate::ids::AttackGraphNodeId;
 pub struct AttackGraphNode {
     pub id: i64,
     pub lg_attack_step: maltoolbox_language::graph::AttackStepId,
-    pub name: String,
+    /// Shared with the language graph's step (`Rc` clone, no copy).
+    pub name: Rc<str>,
     pub step_type: AttackStepType,
     pub causal_mode: Option<CausalMode>,
     pub ttc: Option<Value>,
-    pub tags: Vec<String>,
-    pub additive_model_effects: Option<Vec<LanguageGraphModelEffect>>,
-    pub subtractive_model_effects: Option<Vec<LanguageGraphModelEffect>>,
+    /// Shared with the language graph's step unless replaced on load.
+    pub tags: Rc<[String]>,
+    /// Shared with the language graph's step (own + inherited, resolved
+    /// once per step; see `LanguageGraphAttackStep::shared_model_effects`).
+    pub additive_model_effects: Option<Rc<[LanguageGraphModelEffect]>>,
+    pub subtractive_model_effects: Option<Rc<[LanguageGraphModelEffect]>>,
     pub model_asset: Option<i64>,
     pub existence_status: Option<bool>,
     pub children: FxHashSet<AttackGraphNodeId>,
@@ -41,15 +46,6 @@ pub struct AttackGraphNode {
     /// Explicitly-set full name, used when a node is loaded from a file
     /// without an accompanying model (see `attack_graph_from_dict`).
     pub full_name_override: Option<String>,
-}
-
-/// Returns `Some(effects)` when non-empty, else `None`.
-pub fn non_empty(effects: Vec<LanguageGraphModelEffect>) -> Option<Vec<LanguageGraphModelEffect>> {
-    if effects.is_empty() {
-        None
-    } else {
-        Some(effects)
-    }
 }
 
 impl AttackGraphNode {

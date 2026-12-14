@@ -11,7 +11,7 @@ use maltoolbox_model::ModelAsset;
 /// explicitly.
 pub fn get_ttc_dist(asset: &ModelAsset, attack_step: &LanguageGraphAttackStep) -> Option<Value> {
     if attack_step.step_type == AttackStepType::Defense {
-        if let Some(&defense_value) = asset.defenses.get(&attack_step.name) {
+        if let Some(&defense_value) = asset.defenses.get(&*attack_step.name) {
             return Some(json!({
                 "arguments": [defense_value],
                 "name": "Bernoulli",

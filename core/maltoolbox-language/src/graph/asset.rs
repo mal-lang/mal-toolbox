@@ -21,7 +21,8 @@ use super::{GraphError, LanguageGraph};
 
 #[derive(Debug, Clone)]
 pub struct LanguageGraphAsset {
-    pub name: String,
+    /// Shared with every `ModelAsset::asset_type` of this type.
+    pub name: Rc<str>,
     /// Insertion order must match the MAL spec's declaration order (as
     /// Python's `dict` preserves it) since it feeds attack-graph node
     /// creation order; `IndexMap` keeps this deterministic where a
@@ -49,7 +50,7 @@ impl LanguageGraphAsset {
         let mut attack_steps = serde_json::Map::new();
         for step_id in self.attack_steps.values() {
             let step = graph.step(*step_id);
-            attack_steps.insert(step.name.clone(), step.to_dict(graph)?);
+            attack_steps.insert(step.name.to_string(), step.to_dict(graph)?);
         }
 
         let mut variables = serde_json::Map::new();

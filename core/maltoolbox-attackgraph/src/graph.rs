@@ -277,12 +277,8 @@ impl AttackGraph {
             causal_mode: lg_step.causal_mode,
             ttc: ttc_dist.or_else(|| lg_step.ttc.clone()),
             tags: lg_step.tags.clone(),
-            additive_model_effects: crate::node::non_empty(
-                lg_step.additive_model_effects(&self.lang_graph),
-            ),
-            subtractive_model_effects: crate::node::non_empty(
-                lg_step.subtractive_model_effects(&self.lang_graph),
-            ),
+            additive_model_effects: lg_step.shared_model_effects(&self.lang_graph).0.clone(),
+            subtractive_model_effects: lg_step.shared_model_effects(&self.lang_graph).1.clone(),
             model_asset,
             existence_status,
             children: Default::default(),
@@ -457,7 +453,7 @@ impl AttackGraph {
                 },
             )?;
 
-            attack_graph.nodes[key].tags = node_dict
+            let loaded_tags: Vec<String> = node_dict
                 .get("tags")
                 .and_then(Value::as_array)
                 .map(|tags| {
@@ -466,6 +462,10 @@ impl AttackGraph {
                         .collect()
                 })
                 .unwrap_or_default();
+            // Keep sharing the language step's tags unless the file differs.
+            if *attack_graph.nodes[key].tags != *loaded_tags {
+                attack_graph.nodes[key].tags = Rc::from(loaded_tags);
+            }
             attack_graph.nodes[key].extras = node_dict
                 .get("extras")
                 .and_then(Value::as_object)
@@ -547,7 +547,7 @@ impl AttackGraph {
             "id": node.id,
             "type": node.step_type.as_str(),
             "lang_graph_attack_step": self.lang_graph.step(node.lg_attack_step).full_name(&self.lang_graph),
-            "name": node.name,
+            "name": &*node.name,
             "ttc": node.ttc,
             "children": children,
             "parents": parents,

@@ -97,7 +97,8 @@ pub struct ModelAsset {
     pub name: String,
     pub id: i64,
     pub lg_asset: maltoolbox_language::graph::AssetId,
-    pub asset_type: String,
+    /// Shared with the language graph asset's `name` (`Rc` clone, no copy).
+    pub asset_type: Rc<str>,
     pub defenses: HashMap<String, f64>,
     pub extras: Map<String, Value>,
     pub associated_assets: HashMap<String, HashSet<i64>>,
@@ -188,7 +189,7 @@ impl Model {
                         .lang_graph
                         .asset_order
                         .iter()
-                        .map(|id| self.lang_graph.asset(*id).name.as_str())
+                        .map(|id| self.lang_graph.asset(*id).name.as_ref())
                         .collect::<Vec<_>>()
                         .join("\n -"),
                 })?;
@@ -197,7 +198,7 @@ impl Model {
             name: name.clone(),
             id: asset_id,
             lg_asset,
-            asset_type: asset_type.to_string(),
+            asset_type: self.lang_graph.asset(lg_asset).name.clone(),
             defenses: defenses.unwrap_or_default(),
             extras: extras.unwrap_or_default(),
             associated_assets: HashMap::new(),
@@ -318,7 +319,7 @@ impl Model {
         let Some(lg_assoc) = associations.get(fieldname) else {
             return Err(ModelError::UnknownFieldname {
                 fieldname: fieldname.to_string(),
-                asset_type: self.lang_graph.asset(asset.lg_asset).name.clone(),
+                asset_type: self.lang_graph.asset(asset.lg_asset).name.to_string(),
                 accepted: associations.keys().cloned().collect::<Vec<_>>().join(", "),
             });
         };
@@ -332,10 +333,10 @@ impl Model {
             {
                 return Err(ModelError::WrongAssociatedAssetType {
                     asset_name: other.name.clone(),
-                    asset_type: other.asset_type.clone(),
+                    asset_type: other.asset_type.to_string(),
                     owner_name: asset.name.clone(),
                     fieldname: fieldname.to_string(),
-                    expected_type: self.lang_graph.asset(assoc_field.asset).name.clone(),
+                    expected_type: self.lang_graph.asset(assoc_field.asset).name.to_string(),
                 });
             }
         }
@@ -368,7 +369,7 @@ impl Model {
             let (to_asset_type, possible): (String, Vec<String>) =
                 if let Some(&first_other) = assets.iter().next() {
                     let other_lg_asset = self.assets[&first_other].lg_asset;
-                    let to_name = self.lang_graph.asset(other_lg_asset).name.clone();
+                    let to_name = self.lang_graph.asset(other_lg_asset).name.to_string();
                     let possible = self
                         .lang_graph
                         .associations_to(asset.lg_asset, other_lg_asset)
@@ -381,7 +382,7 @@ impl Model {
                 };
             return Err(ModelError::UnknownAssociation {
                 fieldname: fieldname.to_string(),
-                from_type: self.lang_graph.asset(asset.lg_asset).name.clone(),
+                from_type: self.lang_graph.asset(asset.lg_asset).name.to_string(),
                 to_type: to_asset_type,
                 possible: possible.join("\n -"),
             });
@@ -435,7 +436,7 @@ impl Model {
             .cloned()
             .ok_or_else(|| ModelError::UnknownFieldname {
                 fieldname: fieldname.to_string(),
-                asset_type: self.lang_graph.asset(asset.lg_asset).name.clone(),
+                asset_type: self.lang_graph.asset(asset.lg_asset).name.to_string(),
                 accepted: self
                     .lang_graph
                     .associations(asset.lg_asset)

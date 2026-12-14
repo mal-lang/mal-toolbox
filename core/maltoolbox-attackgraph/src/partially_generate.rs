@@ -503,7 +503,7 @@ pub fn assoc_affected_nodes(
         }
     }
 
-    let mut assets_by_type: Option<FxHashMap<String, Vec<i64>>> = None;
+    let mut assets_by_type: Option<FxHashMap<std::rc::Rc<str>, Vec<i64>>> = None;
 
     let mut ret_nodes = FxHashSet::default();
     for (asset_type, step_name) in candidate_steps {
@@ -534,7 +534,7 @@ pub fn assoc_affected_nodes(
                     continue;
                 }
                 if assets_by_type.is_none() {
-                    let mut by_type: FxHashMap<String, Vec<i64>> = FxHashMap::default();
+                    let mut by_type: FxHashMap<std::rc::Rc<str>, Vec<i64>> = FxHashMap::default();
                     for &asset_id in &model.asset_order {
                         let asset = &model.assets[&asset_id];
                         by_type
@@ -544,7 +544,7 @@ pub fn assoc_affected_nodes(
                     }
                     assets_by_type = Some(by_type);
                 }
-                if let Some(candidates) = assets_by_type.as_ref().and_then(|m| m.get(&asset_type)) {
+                if let Some(candidates) = assets_by_type.as_ref().and_then(|m| m.get(asset_type.as_str())) {
                     for &asset_id in candidates {
                         if assoc_affected_expr_chain(
                             model,

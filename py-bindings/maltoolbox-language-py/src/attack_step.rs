@@ -110,7 +110,7 @@ impl PyLanguageGraphAttackStep {
 impl PyLanguageGraphAttackStep {
     #[getter]
     fn name(&self) -> String {
-        self.owner.as_ref().step(self.id).name.clone()
+        self.owner.as_ref().step(self.id).name.to_string()
     }
 
     #[getter(r#type)]
@@ -163,7 +163,7 @@ impl PyLanguageGraphAttackStep {
 
     #[getter]
     fn tags(&self) -> Vec<String> {
-        self.owner.as_ref().step(self.id).tags.clone()
+        self.owner.as_ref().step(self.id).tags.to_vec()
     }
 
     #[getter]
@@ -373,7 +373,7 @@ impl PyLanguageGraphAttackStep {
             .import("maltoolbox._native")?
             .getattr("_rebuild_language_graph_attack_step")?
             .unbind();
-        Ok((func, (temp_owner, asset_name, step_name)))
+        Ok((func, (temp_owner, asset_name.to_string(), step_name.to_string())))
     }
 }
 

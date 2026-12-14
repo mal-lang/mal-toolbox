@@ -179,7 +179,7 @@ impl PyModelAsset {
 
     #[getter(r#type)]
     fn asset_type(&self) -> PyResult<String> {
-        self.with_asset(|asset| Ok(asset.asset_type.clone()))
+        self.with_asset(|asset| Ok(asset.asset_type.to_string()))
     }
 
     #[getter]

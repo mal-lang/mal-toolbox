@@ -68,9 +68,9 @@ fn matches_python_oracle_simple_pattern() {
     let (model, graph) = build_graph();
 
     let pattern = SearchPattern::new(vec![
-        SearchCondition::new(|n| n.name == "infect"),
-        SearchCondition::new(|n| n.name == "activate"),
-        SearchCondition::new(|n| n.name == "exfiltrate"),
+        SearchCondition::new(|n| &*n.name == "infect"),
+        SearchCondition::new(|n| &*n.name == "activate"),
+        SearchCondition::new(|n| &*n.name == "exfiltrate"),
     ]);
 
     let mut actual: Vec<Vec<String>> = pattern
@@ -102,7 +102,7 @@ fn matches_python_oracle_repeated_condition_pattern() {
 
     let pattern = SearchPattern::new(vec![
         SearchCondition::new(|_| true).repeated(0, 1_000_000),
-        SearchCondition::new(|n| n.name == "trigger"),
+        SearchCondition::new(|n| &*n.name == "trigger"),
     ]);
 
     let mut actual: Vec<Vec<String>> = pattern

@@ -162,12 +162,12 @@ impl LanguageGraph {
         let self_names: HashSet<String> = self
             .super_assets(a)
             .iter()
-            .map(|id| self.asset(*id).name.clone())
+            .map(|id| self.asset(*id).name.to_string())
             .collect();
         let other_names: HashSet<String> = self
             .super_assets(b)
             .iter()
-            .map(|id| self.asset(*id).name.clone())
+            .map(|id| self.asset(*id).name.to_string())
             .collect();
         self_names.intersection(&other_names).cloned().collect()
     }
@@ -192,7 +192,7 @@ impl LanguageGraph {
                     mapping
                         .entry(fieldname)
                         .or_default()
-                        .insert((asset.name.clone(), step.name.clone()));
+                        .insert((asset.name.to_string(), step.name.to_string()));
                 }
             }
         }
@@ -235,7 +235,7 @@ pub fn language_graph_to_dict(graph: &LanguageGraph) -> Result<Value, GraphError
     );
     for &asset_id in &graph.asset_order {
         let asset = graph.asset(asset_id);
-        serialized.insert(asset.name.clone(), asset.to_dict(graph)?);
+        serialized.insert(asset.name.to_string(), asset.to_dict(graph)?);
     }
     Ok(Value::Object(serialized))
 }
