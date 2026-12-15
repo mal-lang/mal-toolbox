@@ -85,14 +85,15 @@ fn matches_python_oracle_for_partial_regeneration_removal() {
     // to resolve the now-gone asset.
     let snapshot = model.remove_asset(wiper2).unwrap();
 
-    common::checked_regen(&mut attack_graph, 
-            &model,
-            &HashSet::new(),
-            &HashSet::new(),
-            &HashMap::from([(wiper2, snapshot)]),
-            &HashSet::from([(device, "malware".to_string(), wiper2)]),
-        )
-        .expect("partial regeneration");
+    common::checked_regen(
+        &mut attack_graph,
+        &model,
+        &HashSet::new(),
+        &HashSet::new(),
+        &HashMap::from([(wiper2, snapshot)]),
+        &HashSet::from([(device, "malware".to_string(), wiper2)]),
+    )
+    .expect("partial regeneration");
 
     let actual_full = attack_graph.to_dict(Some(&model));
     let actual = canonicalize(&actual_full["attack_steps"]);

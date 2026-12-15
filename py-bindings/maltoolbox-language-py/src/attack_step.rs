@@ -30,11 +30,7 @@ pub struct PyLanguageGraphAttackStep {
 }
 
 impl PyLanguageGraphAttackStep {
-    pub fn new(
-        owner: Rc<LanguageGraph>,
-        id: AttackStepId,
-        caches: SharedLangGraphCaches,
-    ) -> Self {
+    pub fn new(owner: Rc<LanguageGraph>, id: AttackStepId, caches: SharedLangGraphCaches) -> Self {
         PyLanguageGraphAttackStep { owner, id, caches }
     }
 
@@ -373,7 +369,10 @@ impl PyLanguageGraphAttackStep {
             .import("maltoolbox._native")?
             .getattr("_rebuild_language_graph_attack_step")?
             .unbind();
-        Ok((func, (temp_owner, asset_name.to_string(), step_name.to_string())))
+        Ok((
+            func,
+            (temp_owner, asset_name.to_string(), step_name.to_string()),
+        ))
     }
 }
 

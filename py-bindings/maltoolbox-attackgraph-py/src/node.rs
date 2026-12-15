@@ -379,7 +379,9 @@ impl PyAttackGraphNode {
     fn model_effects_to_py(
         &self,
         py: Python<'_>,
-        effects: Option<std::rc::Rc<[maltoolbox_language::graph::model_effect::LanguageGraphModelEffect]>>,
+        effects: Option<
+            std::rc::Rc<[maltoolbox_language::graph::model_effect::LanguageGraphModelEffect]>,
+        >,
     ) -> PyResult<Option<Vec<Py<PyLanguageGraphModelEffect>>>> {
         let Some(effects) = effects else {
             return Ok(None);

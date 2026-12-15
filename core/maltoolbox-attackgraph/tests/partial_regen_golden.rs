@@ -84,14 +84,15 @@ fn matches_python_oracle_for_partial_regeneration() {
         .add_associated_assets(device, "malware", HashSet::from([wiper2]))
         .unwrap();
 
-    let created = common::checked_regen(&mut attack_graph, 
-            &model,
-            &HashSet::from([wiper2]),
-            &HashSet::from([(device, "malware".to_string(), wiper2)]),
-            &HashMap::new(),
-            &HashSet::new(),
-        )
-        .expect("partial regeneration");
+    let created = common::checked_regen(
+        &mut attack_graph,
+        &model,
+        &HashSet::from([wiper2]),
+        &HashSet::from([(device, "malware".to_string(), wiper2)]),
+        &HashMap::new(),
+        &HashSet::new(),
+    )
+    .expect("partial regeneration");
 
     assert_eq!(
         created.len(),

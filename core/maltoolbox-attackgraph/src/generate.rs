@@ -146,7 +146,10 @@ fn create_nodes_for(
                 ttc: get_ttc_dist(asset, lg_step),
                 tags: lg_step.tags.clone(),
                 additive_model_effects: lg_step.shared_model_effects(&model.lang_graph).0.clone(),
-                subtractive_model_effects: lg_step.shared_model_effects(&model.lang_graph).1.clone(),
+                subtractive_model_effects: lg_step
+                    .shared_model_effects(&model.lang_graph)
+                    .1
+                    .clone(),
                 model_asset: Some(asset_id),
                 existence_status,
                 children: FxHashSet::default(),

@@ -546,7 +546,10 @@ pub fn assoc_affected_nodes(
                     }
                     assets_by_type = Some(by_type);
                 }
-                if let Some(candidates) = assets_by_type.as_ref().and_then(|m| m.get(asset_type.as_str())) {
+                if let Some(candidates) = assets_by_type
+                    .as_ref()
+                    .and_then(|m| m.get(asset_type.as_str()))
+                {
                     for &asset_id in candidates {
                         if assoc_affected_expr_chain(
                             model,
