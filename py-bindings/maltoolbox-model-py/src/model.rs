@@ -365,8 +365,7 @@ impl PyModel {
         let value: serde_json::Value = pythonize::depythonize(&serialized)
             .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
         let lg_rc = Self::lang_graph_rc(py, &lang_graph);
-        let mut model =
-            model_file::from_dict(&value, lg_rc).map_err(from_dict_error_to_py)?;
+        let mut model = model_file::from_dict(&value, lg_rc).map_err(from_dict_error_to_py)?;
         if model.maltoolbox_version == maltoolbox_model::MALTOOLBOX_VERSION {
             model.maltoolbox_version = Self::live_version(py)?;
         }

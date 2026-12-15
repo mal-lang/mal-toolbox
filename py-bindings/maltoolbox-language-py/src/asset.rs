@@ -29,11 +29,7 @@ pub struct PyLanguageGraphAsset {
 }
 
 impl PyLanguageGraphAsset {
-    pub fn new(
-        owner: Rc<LanguageGraph>,
-        id: AssetId,
-        caches: SharedLangGraphCaches,
-    ) -> Self {
+    pub fn new(owner: Rc<LanguageGraph>, id: AssetId, caches: SharedLangGraphCaches) -> Self {
         PyLanguageGraphAsset { owner, id, caches }
     }
 

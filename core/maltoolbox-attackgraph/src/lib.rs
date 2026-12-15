@@ -24,7 +24,7 @@ pub mod ttcs;
 
 pub use detector::Detector;
 pub use factories::{create_attack_graph, FactoryError};
-pub use graph::AttackGraph;
+pub use graph::{AttackGraph, GraphChanges};
 pub use ids::AttackGraphNodeId;
 pub use node::AttackGraphNode;
 

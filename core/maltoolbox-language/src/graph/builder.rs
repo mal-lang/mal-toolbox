@@ -341,7 +341,12 @@ fn inherit_attack_steps(graph: &mut LanguageGraph) -> Result<(), GraphError> {
                     let super_info = graph.step(super_step_id).info.clone();
                     let current = &mut graph.steps[current_id];
                     current.inherits = Some(super_step_id);
-                    current.tags = current.tags.iter().chain(super_tags.iter()).cloned().collect();
+                    current.tags = current
+                        .tags
+                        .iter()
+                        .chain(super_tags.iter())
+                        .cloned()
+                        .collect();
                     // Python's `info |= super_step.info` (dict union-assign):
                     // on key conflicts, the super asset's value wins.
                     for (k, v) in super_info {
