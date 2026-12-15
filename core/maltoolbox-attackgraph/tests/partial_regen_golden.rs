@@ -2,6 +2,8 @@
 //! real Python mal-toolbox's `AttackGraph.partially_regenerate_graph`.
 //! Topology-based comparison, same rationale as `graph_golden.rs`.
 
+mod common;
+
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
@@ -82,8 +84,7 @@ fn matches_python_oracle_for_partial_regeneration() {
         .add_associated_assets(device, "malware", HashSet::from([wiper2]))
         .unwrap();
 
-    let created = attack_graph
-        .partially_regenerate_graph(
+    let created = common::checked_regen(&mut attack_graph, 
             &model,
             &HashSet::from([wiper2]),
             &HashSet::from([(device, "malware".to_string(), wiper2)]),

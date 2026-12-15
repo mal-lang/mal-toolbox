@@ -2,6 +2,8 @@
 //! the real Python mal-toolbox. Companion to `partial_regen_golden.rs`,
 //! which only covers addition.
 
+mod common;
+
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
@@ -83,8 +85,7 @@ fn matches_python_oracle_for_partial_regeneration_removal() {
     // to resolve the now-gone asset.
     let snapshot = model.remove_asset(wiper2).unwrap();
 
-    attack_graph
-        .partially_regenerate_graph(
+    common::checked_regen(&mut attack_graph, 
             &model,
             &HashSet::new(),
             &HashSet::new(),

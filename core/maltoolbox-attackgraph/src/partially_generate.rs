@@ -81,13 +81,14 @@ pub fn switch_fieldname_possibly_removed(
 /// Recompute `affected_key`'s children from the model's current
 /// associations (the expression chain's actual target may be several
 /// hops past the association that changed), and reconcile against what
-/// is currently linked.
+/// is currently linked. Returns the children it linked or unlinked, i.e.
+/// the nodes that gained or lost `affected_key` as a parent.
 pub fn correct_node_children_on_modified_assoc(
     model: &Model,
     nodes: &mut SlotMap<AttackGraphNodeId, AttackGraphNode>,
     affected_key: AttackGraphNodeId,
     full_name_to_node: &FxIndexMap<String, AttackGraphNodeId>,
-) -> Result<(), GraphError> {
+) -> Result<Vec<AttackGraphNodeId>, GraphError> {
     let (model_asset_id, lg_attack_step_id) = {
         let node = &nodes[affected_key];
         let asset_id = node.model_asset.ok_or_else(|| {
@@ -149,14 +150,15 @@ pub fn correct_node_children_on_modified_assoc(
             added.push(target_key);
         }
     }
-    for target_key in added {
+    for &target_key in &added {
         nodes[target_key].parents.insert(affected_key);
     }
-    for target_key in removed {
+    for &target_key in &removed {
         nodes[target_key].parents.remove(&affected_key);
     }
 
-    Ok(())
+    added.extend(removed);
+    Ok(added)
 }
 
 /// `removed_assets` carries a [`AssetSnapshot`] per id rather than a bare

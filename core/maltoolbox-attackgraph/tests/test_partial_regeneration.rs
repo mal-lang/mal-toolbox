@@ -16,6 +16,8 @@
 //! little over that. Two cheap error-path unit tests are kept
 //! (`switch_fieldname`/`nodes_to_be_removed` raising on bad input).
 
+mod common;
+
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
@@ -152,7 +154,7 @@ fn partial_regeneration_training_lang() {
     model
         .add_associated_assets(network, "hosts", HashSet::from([host0]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::from([host0]),
         &HashSet::from([(network, "hosts".to_string(), host0)]),
@@ -168,7 +170,7 @@ fn partial_regeneration_training_lang() {
     model
         .add_associated_assets(host0, "users", HashSet::from([user0]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::from([user0]),
         &HashSet::from([(host0, "users".to_string(), user0)]),
@@ -184,7 +186,7 @@ fn partial_regeneration_training_lang() {
     model
         .add_associated_assets(host0, "data", HashSet::from([data0]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::from([data0]),
         &HashSet::from([(host0, "data".to_string(), data0)]),
@@ -202,7 +204,7 @@ fn partial_regeneration_training_lang() {
     model
         .add_associated_assets(network, "hosts", HashSet::from([host1]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::from([host1]),
         &HashSet::from([(network, "hosts".to_string(), host1)]),
@@ -217,7 +219,7 @@ fn partial_regeneration_training_lang() {
     model
         .add_associated_assets(host1, "users", HashSet::from([user0]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::from([(host1, "users".to_string(), user0)]),
@@ -241,7 +243,7 @@ fn partial_regeneration_training_lang() {
     model
         .add_associated_assets(host0, "data", HashSet::from([data2]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::from([data1, data2]),
         &HashSet::from([
@@ -257,7 +259,7 @@ fn partial_regeneration_training_lang() {
     let network2 = model
         .add_asset("Network", Some("WAN".into()), None, None, None, true)
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::from([network2]),
         &HashSet::new(),
@@ -268,7 +270,7 @@ fn partial_regeneration_training_lang() {
     model
         .add_associated_assets(network, "toNetworks", HashSet::from([network2]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::from([(network, "toNetworks".to_string(), network2)]),
@@ -282,7 +284,7 @@ fn partial_regeneration_training_lang() {
     model
         .remove_associated_assets(network, "toNetworks", &HashSet::from([network2]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -292,7 +294,7 @@ fn partial_regeneration_training_lang() {
     .unwrap();
     check!();
 
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -303,7 +305,7 @@ fn partial_regeneration_training_lang() {
     model.remove_asset(network2).unwrap();
     check!();
 
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -314,7 +316,7 @@ fn partial_regeneration_training_lang() {
     model.remove_asset(data1).unwrap();
     check!();
 
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -328,7 +330,7 @@ fn partial_regeneration_training_lang() {
     model
         .remove_associated_assets(host1, "users", &HashSet::from([user0]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -338,7 +340,7 @@ fn partial_regeneration_training_lang() {
     .unwrap();
     check!();
 
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -352,7 +354,7 @@ fn partial_regeneration_training_lang() {
     model
         .remove_associated_assets(host0, "data", &HashSet::from([data0]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -362,7 +364,7 @@ fn partial_regeneration_training_lang() {
     .unwrap();
     check!();
 
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -373,7 +375,7 @@ fn partial_regeneration_training_lang() {
     model.remove_asset(data0).unwrap();
     check!();
 
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -387,7 +389,7 @@ fn partial_regeneration_training_lang() {
     model
         .remove_associated_assets(network, "hosts", &HashSet::from([host0]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -397,7 +399,7 @@ fn partial_regeneration_training_lang() {
     .unwrap();
     check!();
 
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -466,7 +468,7 @@ fn partial_regeneration_with_assoc_chain_lang() {
         model
             .remove_associated_assets(parent_id, fieldname, &HashSet::from([child_id]))
             .unwrap();
-        ag.partially_regenerate_graph(
+        common::checked_regen(&mut ag, 
             &model,
             &HashSet::new(),
             &HashSet::new(),
@@ -480,7 +482,7 @@ fn partial_regeneration_with_assoc_chain_lang() {
         model
             .add_associated_assets(parent_id, fieldname, HashSet::from([child_id]))
             .unwrap();
-        ag.partially_regenerate_graph(
+        common::checked_regen(&mut ag, 
             &model,
             &HashSet::new(),
             &HashSet::from([(parent_id, fieldname.to_string(), child_id)]),
@@ -525,7 +527,7 @@ fn partial_regeneration_transitive() {
         model
             .add_associated_assets(root, "field2", HashSet::from([next]))
             .unwrap();
-        ag.partially_regenerate_graph(
+        common::checked_regen(&mut ag, 
             &model,
             &HashSet::from([next]),
             &HashSet::from([(root, "field2".to_string(), next)]),
@@ -548,7 +550,7 @@ fn partial_regeneration_transitive() {
         model
             .remove_associated_assets(parent_id, "field2", &HashSet::from([child_id]))
             .unwrap();
-        ag.partially_regenerate_graph(
+        common::checked_regen(&mut ag, 
             &model,
             &HashSet::new(),
             &HashSet::new(),
@@ -600,7 +602,7 @@ fn partial_regeneration_set_ops_adv() {
     model
         .remove_associated_assets(hub3, "setB", &HashSet::from([t2]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -614,7 +616,7 @@ fn partial_regeneration_set_ops_adv() {
     model
         .add_associated_assets(hub3, "setB", HashSet::from([t2]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::from([(hub3, "setB".to_string(), t2)]),
@@ -628,7 +630,7 @@ fn partial_regeneration_set_ops_adv() {
     model
         .remove_associated_assets(hub1, "siblings", &HashSet::from([hub3]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -642,7 +644,7 @@ fn partial_regeneration_set_ops_adv() {
     model
         .add_associated_assets(hub1, "siblings", HashSet::from([hub3]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::from([(hub1, "siblings".to_string(), hub3)]),
@@ -707,7 +709,7 @@ fn partial_regeneration_set_ops_collect_left() {
     model
         .remove_associated_assets(node2, "next", &HashSet::from([target2]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -727,7 +729,7 @@ fn partial_regeneration_set_ops_collect_left() {
     model
         .add_associated_assets(node2, "next", HashSet::from([target2]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::from([
@@ -767,7 +769,7 @@ fn partial_regeneration_shared_assoc_sibling() {
     model
         .remove_associated_assets(b, "target", &HashSet::from([t1]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -781,7 +783,7 @@ fn partial_regeneration_shared_assoc_sibling() {
     model
         .add_associated_assets(b, "target", HashSet::from([t1]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::from([(b, "target".to_string(), t1)]),
@@ -795,7 +797,7 @@ fn partial_regeneration_shared_assoc_sibling() {
     model
         .add_associated_assets(a, "target", HashSet::from([t1]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::from([(a, "target".to_string(), t1)]),
@@ -842,7 +844,7 @@ fn partial_regeneration_subtype_hop_new_assoc() {
     model
         .add_associated_assets(f, "xattrs", HashSet::from([x]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::from([x]),
         &HashSet::from([(f, "xattrs".to_string(), x)]),
@@ -864,7 +866,7 @@ fn partial_regeneration_subtype_hop_new_assoc() {
     model
         .remove_associated_assets(f, "xattrs", &HashSet::from([x]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -898,7 +900,7 @@ fn partial_regeneration_corelang() {
     model
         .add_associated_assets(corpnet, "applications", HashSet::from([webapp]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::from([webapp]),
         &HashSet::from([(corpnet, "applications".to_string(), webapp)]),
@@ -914,7 +916,7 @@ fn partial_regeneration_corelang() {
     model
         .add_associated_assets(webhw, "sysExecutedApps", HashSet::from([webapp]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::from([webhw]),
         &HashSet::from([(webhw, "sysExecutedApps".to_string(), webapp)]),
@@ -930,7 +932,7 @@ fn partial_regeneration_corelang() {
     model
         .add_associated_assets(webapp, "containedData", HashSet::from([webdata]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::from([webdata]),
         &HashSet::from([(webapp, "containedData".to_string(), webdata)]),
@@ -946,7 +948,7 @@ fn partial_regeneration_corelang() {
     model
         .add_associated_assets(corpnet, "applications", HashSet::from([dbapp]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::from([dbapp]),
         &HashSet::from([(corpnet, "applications".to_string(), dbapp)]),
@@ -959,7 +961,7 @@ fn partial_regeneration_corelang() {
     model
         .add_associated_assets(webapp, "appExecutedApps", HashSet::from([dbapp]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::from([(webapp, "appExecutedApps".to_string(), dbapp)]),
@@ -984,7 +986,7 @@ fn partial_regeneration_corelang() {
     model
         .add_associated_assets(dbapp, "containedData", HashSet::from([dbdata]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::from([dbhw, dbdata]),
         &HashSet::from([
@@ -1004,7 +1006,7 @@ fn partial_regeneration_corelang() {
     model
         .add_associated_assets(netidps, "protectedApps", HashSet::from([webapp, dbapp]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::from([netidps]),
         &HashSet::from([
@@ -1049,7 +1051,7 @@ fn partial_regeneration_corelang() {
     model
         .add_associated_assets(svcidentity, "readPrivData", HashSet::from([webdata]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::from([svcidentity, svccreds, alice]),
         &HashSet::from([
@@ -1257,7 +1259,7 @@ fn partial_regeneration_corelang() {
         (edgeidps, "protectedApps".to_string(), dmzapp),
     ]);
 
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &new_assets,
         &new_associations,
@@ -1274,7 +1276,7 @@ fn partial_regeneration_corelang() {
     model
         .remove_associated_assets(edgeidps, "protectedApps", &HashSet::from([dmzapp]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -1287,7 +1289,7 @@ fn partial_regeneration_corelang() {
     model
         .remove_associated_assets(svcidentity2, "readPrivData", &HashSet::from([shareddata]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -1300,7 +1302,7 @@ fn partial_regeneration_corelang() {
     model
         .remove_associated_assets(shareddata, "hardware", &HashSet::from([proxyhw]))
         .unwrap();
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -1325,7 +1327,7 @@ fn partial_regeneration_corelang() {
     for &asset_id in &[backup, backupapp, cr2] {
         removed_assets.insert(asset_id);
     }
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -1356,7 +1358,7 @@ fn partial_regeneration_corelang() {
     for (asset_id, fieldname, other_id) in &removed_associations {
         let _ = model.remove_associated_assets(*asset_id, fieldname, &HashSet::from([*other_id]));
     }
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &HashSet::new(),
         &HashSet::new(),
@@ -1445,7 +1447,7 @@ fn partial_regeneration_new_association_on_asset_removed_same_batch() {
     model.remove_asset(device).unwrap();
 
     // Must not raise `GraphError::Malformed("Unknown asset id ...")`.
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &new_assets,
         &new_associations,
@@ -1530,7 +1532,7 @@ fn partial_regeneration_new_asset_removed_same_batch() {
     model.remove_asset(apple).unwrap();
 
     // Must not panic.
-    ag.partially_regenerate_graph(
+    common::checked_regen(&mut ag, 
         &model,
         &new_assets,
         &new_associations,

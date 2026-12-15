@@ -34,6 +34,29 @@ use crate::{FxIndexMap, GraphError};
 /// `AttackGraphNodeId` keys, and hence every node's `children`/`parents`
 /// cross-references, stay valid and mutually consistent with no manual
 /// re-linking required.
+/// What one [`AttackGraph::partially_regenerate_graph_with_changes`] call
+/// changed in the graph's shape, for callers that keep state derived from
+/// it (e.g. a simulator's attack surfaces) and want to update only what
+/// the call touched.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct GraphChanges {
+    /// The attack and defense step nodes it created: the same set
+    /// [`AttackGraph::partially_regenerate_graph`] returns. Nodes of an
+    /// asset added and removed within the call are included even though
+    /// they are gone again.
+    pub new_nodes: HashSet<AttackGraphNodeId>,
+    /// Every node it removed.
+    pub removed_nodes: HashSet<AttackGraphNodeId>,
+    /// Every node that existed before the call, still exists after it and
+    /// gained or lost a parent during it. A node that gained and then lost
+    /// the same parent is included although its `parents` end up equal.
+    /// Only these nodes, created ones and removed ones had their `parents`
+    /// changed; a node's `children` change only together with the
+    /// `parents` of the child, which is then in this set, a new node or a
+    /// removed one.
+    pub relinked_nodes: HashSet<AttackGraphNodeId>,
+}
+
 #[derive(Clone)]
 pub struct AttackGraph {
     pub lang_graph: Rc<LanguageGraph>,
@@ -119,6 +142,31 @@ impl AttackGraph {
         removed_assets: &HashMap<i64, maltoolbox_model::AssetSnapshot>,
         removed_associations: &HashSet<(i64, String, i64)>,
     ) -> Result<HashSet<AttackGraphNodeId>, GraphError> {
+        Ok(self
+            .partially_regenerate_graph_with_changes(
+                model,
+                new_assets,
+                new_associations,
+                removed_assets,
+                removed_associations,
+            )?
+            .new_nodes)
+    }
+
+    /// [`AttackGraph::partially_regenerate_graph`], also reporting which
+    /// nodes it created, removed and relinked ([`GraphChanges`]). Not part
+    /// of the Python original.
+    pub fn partially_regenerate_graph_with_changes(
+        &mut self,
+        model: &Model,
+        new_assets: &HashSet<i64>,
+        new_associations: &HashSet<(i64, String, i64)>,
+        removed_assets: &HashMap<i64, maltoolbox_model::AssetSnapshot>,
+        removed_associations: &HashSet<(i64, String, i64)>,
+    ) -> Result<GraphChanges, GraphError> {
+        // Every node that gained or lost a parent; narrowed down to
+        // `GraphChanges::relinked_nodes` at the end.
+        let mut relinked: FxHashSet<AttackGraphNodeId> = FxHashSet::default();
         let created = generate::create_nodes_from_assets(
             &mut self.nodes,
             new_assets,
@@ -138,6 +186,9 @@ impl AttackGraph {
 
         for &key in created.full_name_to_node.values() {
             generate::link_node_children(model, &mut self.nodes, key, &self.full_name_to_node)?;
+            // A created node starts without children, so all of them are
+            // new links.
+            relinked.extend(self.nodes[key].children.iter().copied());
         }
 
         let mut removed_assoc_dict: AssocAffectedDict = AssocAffectedDict::default();
@@ -207,12 +258,12 @@ impl AttackGraph {
             &self.full_name_to_node,
         )?;
         for key in nodes_of_modified_assoc {
-            partially_generate::correct_node_children_on_modified_assoc(
+            relinked.extend(partially_generate::correct_node_children_on_modified_assoc(
                 model,
                 &mut self.nodes,
                 key,
                 &self.full_name_to_node,
-            )?;
+            )?);
         }
 
         generate::create_detectors(&mut self.nodes, &created.full_name_to_node, model)?;
@@ -222,13 +273,26 @@ impl AttackGraph {
             model,
             &self.full_name_to_node,
         )?;
+        let mut removed_nodes = HashSet::with_capacity(removal_candidates.len());
         for candidate in removal_candidates {
+            relinked.extend(self.nodes[candidate].children.iter().copied());
             self.remove_node(candidate)?;
+            removed_nodes.insert(candidate);
         }
 
-        let mut result: HashSet<AttackGraphNodeId> = created.attack_steps.into_iter().collect();
-        result.extend(created.defense_steps);
-        Ok(result)
+        let created_keys: FxHashSet<AttackGraphNodeId> =
+            created.full_name_to_node.values().copied().collect();
+        let relinked_nodes = relinked
+            .into_iter()
+            .filter(|key| self.nodes.contains_key(*key) && !created_keys.contains(key))
+            .collect();
+        let mut new_nodes: HashSet<AttackGraphNodeId> = created.attack_steps.into_iter().collect();
+        new_nodes.extend(created.defense_steps);
+        Ok(GraphChanges {
+            new_nodes,
+            removed_nodes,
+            relinked_nodes,
+        })
     }
 
     pub fn get_node_by_full_name(&self, full_name: &str) -> Result<AttackGraphNodeId, GraphError> {
